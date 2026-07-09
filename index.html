@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Team Livery Generator | M1 Concourse × American Speed Festival</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;900&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --m1-red: #d0021b;
+    --m1-black: #111111;
+    --m1-white: #ffffff;
+    --m1-gray: #f4f4f4;
+    --m1-gray-mid: #cccccc;
+    --m1-gray-dark: #555555;
+    --radius: 8px;
+    --radius-lg: 14px;
+  }
+
+  body {
+    font-family: 'Archivo', sans-serif;
+    background: var(--m1-black);
+    color: var(--m1-white);
+    margin: 0;
+    padding: 0;
+  }
+
+  #main-content {
+    display: flex;
+    flex-direction: column;
+  }
+
+  main {
+    flex: 1;
+  }
+
+  /* ── Header ── */
+  header {
+    background: #000000;
+    border-bottom: 3px solid var(--m1-red);
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .logo-box {
+    display: flex;
+    align-items: center;
+    line-height: 1;
+  }
+  .header-logo {
+    height: 38px;
+    width: auto;
+    display: block;
+  }
+  .event-badge {
+    margin-left: auto;
+    background: var(--m1-red);
+    color: var(--m1-white);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 4px;
+  }
+
+  /* ── Hero ── */
+  .hero {
+    background: linear-gradient(135deg, #1a1a1a 0%, #0d0d0d 100%);
+    border-bottom: 1px solid #222;
+    padding: 24px 24px 20px;
+    text-align: center;
+  }
+  .hero-eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--m1-red);
+    margin-bottom: 12px;
+  }
+  .hero h1 {
+    font-size: clamp(26px, 5vw, 44px);
+    font-weight: 900;
+    line-height: 1.05;
+    color: var(--m1-white);
+    margin-bottom: 12px;
+  }
+  .hero h1 em { color: var(--m1-red); font-style: normal; }
+  .hero p {
+    font-size: 15px;
+    color: #aaa;
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* ── Steps indicator ── */
+  .steps-bar {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    padding: 20px 24px 0;
+    background: #0d0d0d;
+  }
+  .step-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #444;
+    padding: 8px 16px;
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .step-item.active { color: var(--m1-white); border-bottom-color: var(--m1-red); }
+  .step-item.done { color: var(--m1-red); }
+  .step-num {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: #222;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700;
+    transition: background 0.2s;
+  }
+  .step-item.active .step-num { background: var(--m1-red); color: #fff; }
+  .step-item.done .step-num { background: var(--m1-red); color: #fff; }
+
+  /* ── Main content ── */
+  main {
+    flex: 1;
+    padding: 24px 24px 32px;
+    max-width: 780px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  /* ── Panels ── */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* ── Step 1: Design form ── */
+  .form-group { margin-bottom: 20px; }
+  .form-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #888;
+    margin-bottom: 8px;
+  }
+  .form-label span { color: var(--m1-red); }
+  .form-input, .form-select {
+    width: 100%;
+    background: #161616;
+    border: 2px solid #2a2a2a;
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    color: #fff;
+    font-family: 'Archivo', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    transition: border-color 0.2s;
+  }
+  .form-input:focus, .form-select:focus { outline: none; border-color: var(--m1-red); }
+  .form-input::placeholder { color: #555; font-weight: 400; }
+  .form-row { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; }
+  .form-hint { font-size: 11px; color: #555; margin-top: 6px; }
+
+  .color-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .color-field {
+    background: #161616;
+    border: 2px solid #2a2a2a;
+    border-radius: var(--radius-lg);
+    padding: 14px;
+    text-align: center;
+    transition: border-color 0.2s;
+  }
+  .color-field:has(input:focus) { border-color: var(--m1-red); }
+  .color-field-label {
+    font-size: 10px; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; color: #888; margin-bottom: 10px;
+  }
+  .color-swatch-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .color-field input[type="color"] {
+    width: 52px; height: 52px;
+    border: 3px solid #333;
+    border-radius: 50%;
+    padding: 0;
+    cursor: pointer;
+    background: transparent;
+  }
+  .color-field input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; border-radius: 50%; }
+  .color-field input[type="color"]::-webkit-color-swatch { border: none; border-radius: 50%; }
+  .color-hex { font-size: 11px; font-weight: 700; color: #aaa; letter-spacing: 0.5px; text-transform: uppercase; }
+
+  .style-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px;
+  }
+  .style-card {
+    background: #161616;
+    border: 2px solid #222;
+    border-radius: var(--radius-lg);
+    padding: 18px 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    position: relative;
+  }
+  .style-card:hover { border-color: #555; background: #1e1e1e; }
+  .style-card.selected { border-color: var(--m1-red); background: #1e1010; }
+  .style-card.selected::after {
+    content: '✓';
+    position: absolute;
+    top: 8px; right: 10px;
+    font-size: 12px;
+    color: var(--m1-red);
+    font-weight: 700;
+  }
+  .style-icon { font-size: 26px; margin-bottom: 8px; }
+  .style-name { font-size: 12px; font-weight: 700; color: #fff; }
+
+  /* ── Buttons ── */
+  .btn-primary {
+    background: var(--m1-red);
+    color: #fff;
+    border: none;
+    font-family: 'Archivo', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 14px 32px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    width: 100%;
+    transition: background 0.15s, transform 0.1s;
+    margin-top: 8px;
+  }
+  .btn-primary:hover { background: #b50218; }
+  .btn-primary:active { transform: scale(0.99); }
+  .btn-primary:disabled { background: #444; cursor: not-allowed; color: #777; }
+  .btn-outline {
+    background: transparent;
+    color: #aaa;
+    border: 1px solid #333;
+    font-family: 'Archivo', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 12px 24px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    width: 100%;
+    margin-top: 10px;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .btn-outline:hover { border-color: #555; color: #fff; }
+
+  /* ── Generating state ── */
+  .generating-screen {
+    text-align: center;
+    padding: 60px 24px;
+  }
+  .spinner-track {
+    width: 64px; height: 64px;
+    border: 3px solid #222;
+    border-top-color: var(--m1-red);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 24px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .gen-title { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+  .gen-sub { font-size: 14px; color: #666; }
+
+  /* ── Result ── */
+  #result-canvas-wrap {
+    position: relative;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: #000;
+    margin-bottom: 24px;
+    line-height: 0;
+  }
+  .ai-caption-box {
+    background: #161616;
+    border: 1px solid #2a2a2a;
+    border-left: 3px solid var(--m1-red);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-bottom: 24px;
+  }
+  .ai-caption-label {
+    font-size: 10px; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--m1-red); margin-bottom: 8px;
+  }
+  .ai-caption-text { font-size: 14px; color: #ccc; line-height: 1.65; }
+
+  /* ── Share section ── */
+  .share-section { margin-bottom: 32px; }
+
+  /* ── Terms & Conditions modal ── */
+  .tc-overlay {
+    background: var(--m1-black);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 32px 16px 32px;
+    box-sizing: border-box;
+    width: 100%;
+  }
+  .tc-modal {
+    background: #161616;
+    border: 1px solid #2a2a2a;
+    border-top: 3px solid var(--m1-red);
+    border-radius: var(--radius-lg);
+    max-width: 480px;
+    width: 100%;
+    padding: 24px 20px;
+    box-sizing: border-box;
+  }
+  .tc-modal h2 {
+    font-size: 18px;
+    font-weight: 900;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+  .tc-modal .tc-sub {
+    font-size: 11px;
+    color: #666;
+    margin-bottom: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+  }
+  .tc-scroll {
+    background: #0d0d0d;
+    border: 1px solid #222;
+    border-radius: var(--radius);
+    padding: 14px;
+    height: 160px;
+    overflow-y: auto;
+    font-size: 11px;
+    color: #888;
+    line-height: 1.6;
+    margin-bottom: 14px;
+  }
+  .tc-scroll h4 { color: #ccc; margin: 10px 0 3px; font-size: 11px; }
+  .tc-checkbox-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 14px;
+    background: #0d0d0d;
+    border: 1px solid #222;
+    border-radius: var(--radius);
+    padding: 10px 12px;
+  }
+  .tc-checkbox-row input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    min-width: 16px;
+    accent-color: var(--m1-red);
+    margin-top: 2px;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .tc-checkbox-row label {
+    font-size: 11px;
+    color: #aaa;
+    line-height: 1.5;
+    cursor: pointer;
+  }
+  .tc-checkbox-row label strong { color: #fff; }
+
+  .share-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: #555; margin-bottom: 14px;
+  }
+  .share-caption-box {
+    background: #161616;
+    border: 1px solid #2a2a2a;
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+  .share-caption-box p { font-size: 13px; color: #bbb; line-height: 1.6; }
+  .share-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+  }
+  .share-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 10px;
+    border-radius: var(--radius);
+    border: none;
+    font-family: 'Archivo', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: opacity 0.15s, transform 0.1s;
+    color: #fff;
+  }
+  .share-btn:hover { opacity: 0.85; }
+  .share-btn:active { transform: scale(0.98); }
+  .share-btn svg { width: 18px; height: 18px; fill: currentColor; flex-shrink: 0; }
+  .share-btn.instagram { background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045); }
+  .share-btn.twitter { background: #000; border: 1px solid #333; }
+  .share-btn.facebook { background: #1877f2; }
+
+  .download-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    background: transparent;
+    border: 1px solid #333;
+    color: #aaa;
+    font-family: 'Archivo', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 12px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    margin-top: 10px;
+    text-decoration: none;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .download-btn:hover { border-color: #555; color: #fff; }
+  .download-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
+
+  .follow-section { margin-bottom: 28px; }
+  .follow-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .follow-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #161616;
+    border: 1px solid #2a2a2a;
+    border-radius: 20px;
+    padding: 7px 14px;
+    font-family: 'Archivo', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: #ccc;
+    text-decoration: none;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .follow-link:hover { border-color: var(--m1-red); color: #fff; }
+
+  .start-over-btn {
+    background: transparent;
+    border: 1px solid #333;
+    color: #aaa;
+    font-family: 'Archivo', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    padding: 10px 28px;
+    border-radius: 6px;
+    display: block;
+    margin: 24px auto 0;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .start-over-btn:hover {
+    border-color: var(--m1-red);
+    color: #fff;
+  }
+
+  /* ── Footer ── */
+  footer {
+    background: #080808;
+    border-top: 1px solid #1e1e1e;
+    padding: 20px 24px;
+    text-align: center;
+    font-size: 11px;
+    color: #333;
+    letter-spacing: 0.5px;
+  }
+  footer a { color: #d0021b; text-decoration: none; }
+
+  /* ── Marquee ── */
+  .marquee-section {
+    width: 100%;
+    background: #0a0a0a;
+    border-top: 1px solid #1a1a1a;
+    padding: 24px 0;
+    overflow: hidden;
+  }
+  .marquee-label {
+    text-align: center;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #333;
+    margin-bottom: 16px;
+  }
+  .marquee-track-wrap {
+    overflow: hidden;
+    width: 100%;
+  }
+  .marquee-track {
+    display: flex;
+    gap: 12px;
+    animation: marquee-scroll 40s linear infinite;
+    width: max-content;
+  }
+  .marquee-track:hover { animation-play-state: paused; }
+  @keyframes marquee-scroll {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  .marquee-img {
+    width: 140px;
+    height: 140px;
+    object-fit: cover;
+    border-radius: 8px;
+    flex-shrink: 0;
+    opacity: 0.85;
+    transition: opacity 0.2s;
+  }
+  .marquee-img:hover { opacity: 1; }
+
+  /* ── Responsive ── */
+  @media (max-width: 480px) {
+    .hero h1 { font-size: 26px; }
+    .style-grid { grid-template-columns: repeat(2, 1fr); }
+    .color-row { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+    .share-buttons { grid-template-columns: 1fr; }
+    .steps-bar { gap: 0; }
+    .step-item { padding: 8px 10px; font-size: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- T&C Consent Modal -->
+<div class="tc-overlay" id="tc-overlay">
+  <div class="tc-modal">
+    <h2>Before You Generate</h2>
+    <div class="tc-sub">M1 Concourse · American Speed Festival · AI Team Livery</div>
+    <div class="tc-scroll">
+      <h4>1. AI-Generated Content</h4>
+      This tool uses artificial intelligence to generate a synthetic image of a race car livery based on the name, number, colors, and style you choose. The generated image is a digital design concept, not a real vehicle, and is created solely for entertainment purposes.
+
+      <h4>2. Data Sent for Generation</h4>
+      The name, car number, colors, and style you enter are sent to a third-party AI image service (fal.ai) solely to generate your livery. This information is not stored on M1 Concourse servers beyond the duration of the generation process.
+
+      <h4>3. Personal Names & Trademarks</h4>
+      Do not enter names, logos, or sponsor marks you do not have the right to use. You are responsible for the text you submit. M1 Concourse is not responsible for names or marks entered by users.
+
+      <h4>4. Prohibited Uses</h4>
+      You agree not to use the generated image for commercial purposes, to misrepresent it as an official team livery, to submit offensive or unlawful content, or to harass or defame any individual or brand.
+
+      <h4>5. Ownership</h4>
+      M1 Concourse retains rights to the generated image format and branding. Generated designs may be used by M1 Concourse for promotional purposes with your consent indicated by proceeding.
+
+      <h4>6. Age Requirement</h4>
+      You confirm that you are 13 years of age or older. If you are under 18, you confirm you have parental or guardian consent to participate.
+
+      <h4>7. Limitation of Liability</h4>
+      M1 Concourse and the American Speed Festival are not liable for any damages arising from the use or sharing of AI-generated images produced by this tool.
+    </div>
+    <div class="tc-checkbox-row">
+      <input type="checkbox" id="tc-check" />
+      <label for="tc-check">I have read and agree to the terms above. I understand this image is <strong>AI-generated</strong> and not a real vehicle, and I confirm I have the right to use any names or text I enter.</label>
+    </div>
+    <button class="btn-primary" id="tc-agree-btn" disabled>Agree & Continue</button>
+  </div>
+</div>
+
+<!-- MAIN CONTENT (hidden until T&C agreed) -->
+<div id="main-content">
+
+<!-- HEADER -->
+<header>
+  <div class="logo-box">
+    <img src="https://cdn.prod.website-files.com/67f16098a1aa4919ed9037c0/6a3550a889834638c851f6ac_M1%20Horizontal%20Red%20White.png" alt="M1 Concourse" class="header-logo" id="header-logo" />
+  </div>
+  <div class="event-badge">American Speed Festival</div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">Fan Experience</div>
+  <h1>Sponsor Yourself.<br><em>Design Your Livery.</em></h1>
+  <p>Pick your colors, add your name and number, and get a shareable AI-generated race car livery — straight from the American Speed Festival.</p>
+</div>
+
+<!-- STEPS -->
+<div class="steps-bar">
+  <div class="step-item active" id="step-ind-1"><div class="step-num">1</div> Your Design</div>
+  <div class="step-item" id="step-ind-2"><div class="step-num">2</div> Share</div>
+</div>
+
+<main>
+
+  <!-- PANEL 1: Design form -->
+  <div class="panel active" id="panel-1">
+    <p class="section-label">Step 1 — Build your livery</p>
+
+    <div class="form-group">
+      <label class="form-label" for="livery-name">Driver / Team Name <span>*</span></label>
+      <input class="form-input" type="text" id="livery-name" maxlength="24" placeholder="e.g. Alex Rivera Racing" />
+    </div>
+
+    <div class="form-group">
+      <div class="form-row">
+        <div>
+          <label class="form-label" for="livery-number">Car Number <span>*</span></label>
+          <input class="form-input" type="text" id="livery-number" maxlength="3" inputmode="numeric" placeholder="e.g. 24" />
+        </div>
+        <div>
+          <label class="form-label" for="livery-tagline">Tagline</label>
+          <input class="form-input" type="text" id="livery-tagline" maxlength="28" placeholder="Optional" />
+        </div>
+      </div>
+      <p class="form-hint">Tagline shows as a small sponsor-style line on the livery (optional).</p>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Your Colors <span>*</span></label>
+      <div class="color-row">
+        <div class="color-field">
+          <div class="color-field-label">Primary</div>
+          <div class="color-swatch-wrap">
+            <input type="color" id="color-primary" value="#d0021b" />
+            <div class="color-hex" id="color-primary-hex">#D0021B</div>
+          </div>
+        </div>
+        <div class="color-field">
+          <div class="color-field-label">Secondary</div>
+          <div class="color-swatch-wrap">
+            <input type="color" id="color-secondary" value="#111111" />
+            <div class="color-hex" id="color-secondary-hex">#111111</div>
+          </div>
+        </div>
+        <div class="color-field">
+          <div class="color-field-label">Accent</div>
+          <div class="color-swatch-wrap">
+            <input type="color" id="color-accent" value="#ffffff" />
+            <div class="color-hex" id="color-accent-hex">#FFFFFF</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Livery Style <span>*</span></label>
+      <div class="style-grid" id="style-grid">
+        <div class="style-card" data-style="Bold racing stripes running front to back over the hood and roof">
+          <div class="style-icon">🏁</div>
+          <div class="style-name">Racing Stripes</div>
+        </div>
+        <div class="style-card" data-style="Aggressive flame graphics licking back from the front fenders">
+          <div class="style-icon">🔥</div>
+          <div class="style-name">Flame Wrap</div>
+        </div>
+        <div class="style-card" data-style="Tactical camouflage blackout pattern across the entire body">
+          <div class="style-icon">⬛</div>
+          <div class="style-name">Camo Blackout</div>
+        </div>
+        <div class="style-card" data-style="A radiant sunburst color fade radiating from the front of the car">
+          <div class="style-icon">☀️</div>
+          <div class="style-name">Sunburst Fade</div>
+        </div>
+        <div class="style-card" data-style="Checkered flag pattern accents along the lower rocker panels and mirrors">
+          <div class="style-icon">🏆</div>
+          <div class="style-name">Checkered Flag</div>
+        </div>
+        <div class="style-card" data-style="Clean minimalist pinstripe accents with lots of open body color">
+          <div class="style-icon">✏️</div>
+          <div class="style-name">Minimalist Pinstripe</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-primary" id="generate-btn" disabled>Generate My Livery ⚡</button>
+  </div>
+
+  <!-- PANEL 2: Generating -->
+  <div class="panel" id="panel-generating">
+    <div class="generating-screen">
+      <div class="spinner-track"></div>
+      <div class="gen-title">Painting your livery…</div>
+      <div class="gen-sub" id="gen-status">Mixing your colors with AI</div>
+    </div>
+  </div>
+
+  <!-- PANEL 3: Result -->
+  <div class="panel" id="panel-result">
+    <p class="section-label">Step 2 — Your Team Livery</p>
+    <div id="result-canvas-wrap">
+      <!-- Logo + event name above image -->
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+        <img src="https://cdn.prod.website-files.com/67f16098a1aa4919ed9037c0/6a3550a889834638c851f6ac_M1%20Horizontal%20Red%20White.png" style="height:28px; width:auto;" alt="M1 Concourse" class="m1-logo-img" />
+        <span style="color:#aaa; font-size:10px; font-weight:700; letter-spacing:2px; text-transform:uppercase;">American Speed Festival</span>
+      </div>
+
+      <!-- Image — clean, no overlays -->
+      <div id="result-img-wrap" style="border-radius:12px; overflow:hidden; background:#111;">
+        <img id="result-img-fallback" style="width:100%; display:block;" alt="Your AI Team Livery" />
+      </div>
+
+      <!-- Driver/number + hashtags below image -->
+      <div style="background:#161616; border:1px solid #2a2a2a; border-radius:10px; padding:20px 20px 16px; margin-top:12px; text-align:center; display:flex; flex-direction:column; gap:10px;">
+        <div id="result-driver-overlay" style="color:#fff; font-size:15px; font-weight:800; letter-spacing:0.5px; line-height:1.3;"></div>
+        <div style="color:#d0021b; font-size:11px; font-weight:600; letter-spacing:1px; line-height:1.6;">#M1Concourse &nbsp;·&nbsp; #AmericanSpeedFestival &nbsp;·&nbsp; #ASF2026</div>
+      </div>
+    </div>
+
+    <div class="ai-caption-box">
+      <div class="ai-caption-label">✦ AI Design Description</div>
+      <div class="ai-caption-text" id="ai-caption-text">Loading…</div>
+    </div>
+
+    <div class="share-section">
+      <div class="share-label">Share your livery</div>
+      <div class="share-caption-box">
+        <p id="share-caption-preview"></p>
+      </div>
+      <div class="share-buttons">
+        <a class="share-btn instagram" id="share-instagram" href="#" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+          Instagram
+        </a>
+        <a class="share-btn twitter" id="share-twitter" href="#" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.748l7.73-8.835L1.254 2.25H8.08l4.253 5.622 5.91-5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          X / Twitter
+        </a>
+        <a class="share-btn facebook" id="share-facebook" href="#" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+          Facebook
+        </a>
+      </div>
+      <a class="download-btn" id="download-btn" href="#" download="m1-team-livery.png">
+        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+        Download Image
+      </a>
+    </div>
+
+    <div class="follow-section">
+      <div class="share-label">Follow M1 Concourse</div>
+      <div class="follow-row">
+        <a class="follow-link" href="https://www.instagram.com/m1concourse/" target="_blank" rel="noopener">📸 Instagram</a>
+        <a class="follow-link" href="https://www.facebook.com/M1Concourse/" target="_blank" rel="noopener">👥 Facebook</a>
+        <a class="follow-link" href="https://m1concourse.com" target="_blank" rel="noopener">🌐 Website</a>
+      </div>
+    </div>
+
+    <button class="start-over-btn" id="start-over">↩ Design Another</button>
+  </div>
+
+</main>
+
+<footer>
+  <strong style="color:#555;">M1 Concourse</strong> &nbsp;·&nbsp; 1 Motorsports Dr, Pontiac, MI &nbsp;·&nbsp; <a href="https://m1concourse.com">m1concourse.com</a>
+</footer>
+
+<!-- Marquee of fan liveries -->
+<div class="marquee-section">
+  <div class="marquee-label">Team Liveries from the American Speed Festival</div>
+  <div class="marquee-track-wrap">
+    <div class="marquee-track" id="marquee-track">
+      <!-- populated by JS -->
+    </div>
+  </div>
+</div>
+
+</div><!-- end main-content -->
+
+<script>
+// ── State ────────────────────────────────────────────────────────────────
+let selectedStyle = null;
+let resultDataURL = null;
+
+// ── Step navigation ──────────────────────────────────────────────────────
+function showPanel(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function setStep(n) {
+  [1,2].forEach(i => {
+    const el = document.getElementById(`step-ind-${i}`);
+    el.classList.remove('active','done');
+    if (i < n) el.classList.add('done');
+    if (i === n) el.classList.add('active');
+  });
+}
+
+// ── Form elements ────────────────────────────────────────────────────────
+const nameInput     = document.getElementById('livery-name');
+const numberInput   = document.getElementById('livery-number');
+const taglineInput  = document.getElementById('livery-tagline');
+const colorPrimary  = document.getElementById('color-primary');
+const colorSecondary= document.getElementById('color-secondary');
+const colorAccent   = document.getElementById('color-accent');
+const styleGrid     = document.getElementById('style-grid');
+const generateBtn   = document.getElementById('generate-btn');
+
+function hexLabel(el, labelId) {
+  document.getElementById(labelId).textContent = el.value.toUpperCase();
+}
+colorPrimary.addEventListener('input', () => hexLabel(colorPrimary, 'color-primary-hex'));
+colorSecondary.addEventListener('input', () => hexLabel(colorSecondary, 'color-secondary-hex'));
+colorAccent.addEventListener('input', () => hexLabel(colorAccent, 'color-accent-hex'));
+
+// Restrict car number to digits only
+numberInput.addEventListener('input', () => {
+  numberInput.value = numberInput.value.replace(/[^0-9]/g, '').slice(0, 3);
+  validateForm();
+});
+nameInput.addEventListener('input', validateForm);
+
+styleGrid.querySelectorAll('.style-card').forEach(card => {
+  card.addEventListener('click', () => {
+    styleGrid.querySelectorAll('.style-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    selectedStyle = {
+      name: card.querySelector('.style-name').textContent,
+      prompt: card.dataset.style
+    };
+    validateForm();
+  });
+});
+
+function validateForm() {
+  const ok = nameInput.value.trim().length > 0 && numberInput.value.trim().length > 0 && !!selectedStyle;
+  generateBtn.disabled = !ok;
+}
+
+// ── T&C Modal ─────────────────────────────────────────────────────────────
+const tcOverlay = document.getElementById('tc-overlay');
+const tcCheck = document.getElementById('tc-check');
+const tcAgreeBtn = document.getElementById('tc-agree-btn');
+const mainContent = document.getElementById('main-content');
+
+// Hide main content until T&C agreed — lock scroll on body
+mainContent.style.display = 'none';
+document.body.style.overflow = 'hidden';
+document.documentElement.style.overflow = 'hidden';
+
+tcCheck.addEventListener('change', () => { tcAgreeBtn.disabled = !tcCheck.checked; });
+tcAgreeBtn.addEventListener('click', () => {
+  tcOverlay.style.display = 'none';
+  mainContent.style.display = 'block';
+  document.body.style.overflow = '';
+  document.documentElement.style.overflow = '';
+  sendHeight();
+});
+
+// ── API Key (embedded client-side — matches the rest of the M1 fan-experience apps) ──
+const FAL_KEY = 'e97f7c85-68ab-4bf8-94a0-0fa100f3ce33:448a72c973dfce03aedccc72042975ef';
+
+const M1_LOGO = 'https://cdn.prod.website-files.com/67f16098a1aa4919ed9037c0/6a3550a889834638c851f6ac_M1%20Horizontal%20Red%20White.png';
+// ── Set M1 logo in header immediately after declaration ──────────────────
+(function() {
+  const logoEls = document.querySelectorAll('.m1-logo-img');
+  logoEls.forEach(el => el.src = M1_LOGO);
+  const headerLogo = document.getElementById('header-logo');
+  if (headerLogo) headerLogo.src = M1_LOGO;
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() {
+      const h = document.getElementById('header-logo');
+      if (h) h.src = M1_LOGO;
+    });
+  }
+})();
+
+// ── AI Generation ────────────────────────────────────────────────────────
+generateBtn.addEventListener('click', generateLivery);
+
+const GEN_STATUSES = [
+  'Mixing your paint…',
+  'Applying your racing livery…',
+  'Painting on your number…',
+  'Adding sponsor-style lettering…',
+  'Polishing the finish…'
+];
+
+function hexToWord(hex) {
+  // Just pass the hex code through — Flux reads hex color references well
+  return hex.toUpperCase();
+}
+
+async function generateLivery() {
+  const teamName = nameInput.value.trim();
+  const carNumber = numberInput.value.trim();
+  const tagline = taglineInput.value.trim();
+  if (!teamName || !carNumber || !selectedStyle) return;
+
+  showPanel('panel-generating');
+  setStep(2);
+
+  const statusEl = document.getElementById('gen-status');
+  let si = 0;
+  const statusInterval = setInterval(() => {
+    si = (si + 1) % GEN_STATUSES.length;
+    statusEl.textContent = GEN_STATUSES[si];
+  }, 3000);
+
+  try {
+    statusEl.textContent = 'Applying your racing livery…';
+
+    const primary = hexToWord(colorPrimary.value);
+    const secondary = hexToWord(colorSecondary.value);
+    const accent = hexToWord(colorAccent.value);
+    const taglineClause = tagline ? ` A small sponsor-style tagline reading "${tagline}" is printed near the rear quarter panel.` : '';
+
+    const prompt = `Photorealistic professional motorsports livery design render of a modern race car, three-quarter front angle, studio automotive photography, dramatic lighting, sharp focus, high detail. The car body is painted primarily in color ${primary} with ${secondary} as the secondary color and ${accent} as the accent color. Livery style: ${selectedStyle.prompt}. The large bold racing number "${carNumber}" is prominently painted on the door in a professional numeral font with a contrasting outline. The name "${teamName}" is displayed along the side of the car in bold sponsor-style racing lettering.${taglineClause} Blurred motorsports paddock background, out of focus, professional livery concept art, ultra-detailed paint finish.`;
+
+    const falResp = await fetch('https://queue.fal.run/fal-ai/flux-pro/v1.1', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Key ${FAL_KEY}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        prompt: prompt,
+        num_images: 1,
+        image_size: 'square_hd',
+        safety_tolerance: '2'
+      })
+    });
+
+    if (!falResp.ok) {
+      const errText = await falResp.text();
+      throw new Error(`fal.ai error ${falResp.status}: ${errText}`);
+    }
+
+    const queueData = await falResp.json();
+    statusEl.textContent = 'Waiting for AI to finish…';
+    if (!queueData.request_id) throw new Error('No request_id from fal.ai: ' + JSON.stringify(queueData));
+    const generatedImageUrl = await pollFalResult(queueData.request_id, queueData.status_url, queueData.response_url);
+
+    // ── Caption generated locally (no extra API needed) ───────────────────
+    statusEl.textContent = 'Writing your caption…';
+
+    const captionTemplates = [
+      `Just designed my own race livery for the American Speed Festival at @m1concourse — #${carNumber} is ready to roll! 🏁`,
+      `Sponsoring myself at the American Speed Festival — meet car #${carNumber}! 🏁`,
+      `Built my own livery at @m1concourse — this is what #${carNumber} looks like on race day! 🏁`,
+      `Team ${teamName}, car #${carNumber}, straight off the American Speed Festival grid! 🏁`,
+      `AI designed my dream livery at M1 Concourse — presenting car #${carNumber}! 🏁`
+    ];
+    const caption = captionTemplates[Math.floor(Math.random() * captionTemplates.length)];
+    const scene = `A custom ${selectedStyle.name.toLowerCase()} livery for "${teamName}", car number ${carNumber}, painted in ${primary}, ${secondary}, and ${accent} — designed trackside at M1 Concourse during the American Speed Festival.`;
+
+    clearInterval(statusInterval);
+
+    statusEl.textContent = 'Building your shareable card…';
+    resultDataURL = generatedImageUrl;
+
+    // ── Populate result panel ─────────────────────────────────────────────
+    document.getElementById('ai-caption-text').textContent = scene;
+    const fullCaption = `${caption} 🏁\n\n#M1Concourse #AmericanSpeedFestival #${teamName.replace(/\s/g,'')} #ASF2026 @m1concourse`;
+    document.getElementById('share-caption-preview').textContent = fullCaption;
+
+    const encodedCaption = encodeURIComponent(fullCaption);
+    const pageUrl = encodeURIComponent(window.location.href);
+    document.getElementById('share-twitter').href = `https://twitter.com/intent/tweet?text=${encodedCaption}&url=${pageUrl}`;
+    document.getElementById('share-facebook').href = `https://www.facebook.com/sharer/sharer.php?u=${pageUrl}&quote=${encodedCaption}`;
+
+    const igBtn = document.getElementById('share-instagram');
+    igBtn.onclick = null;
+    igBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      navigator.clipboard.writeText(fullCaption).catch(()=>{});
+      downloadResult();
+      alert('Image saved! Caption copied to clipboard.\n\nOpen Instagram, create a new post, paste the caption, and tag @m1concourse.');
+    });
+
+    const dlBtn = document.getElementById('download-btn');
+    dlBtn.onclick = null;
+    dlBtn.addEventListener('click', async (e) => {
+      e.preventDefault();
+      try {
+        const resp = await fetch(resultDataURL);
+        const blob = await resp.blob();
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `m1-team-livery-${carNumber}.jpg`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      } catch(err) {
+        window.open(resultDataURL, '_blank');
+      }
+    });
+
+    // Save to marquee gallery
+    saveLivery(resultDataURL);
+    buildMarquee();
+
+    const fallbackImg = document.getElementById('result-img-fallback');
+    if (fallbackImg) fallbackImg.src = resultDataURL;
+
+    const driverOverlay = document.getElementById('result-driver-overlay');
+    if (driverOverlay) {
+      driverOverlay.textContent = `${teamName} · #${carNumber}`;
+    }
+    showPanel('panel-result');
+    sendHeight();
+
+  } catch(err) {
+    clearInterval(statusInterval);
+    console.error(err);
+    const msg = err.message || '';
+    if (msg.includes('401') || msg.includes('403')) {
+      alert('API key error. Please contact the event organizer.');
+    } else {
+      alert('Something went wrong generating your livery. Please try again.\n\n' + msg);
+    }
+    showPanel('panel-1');
+    setStep(1);
+  }
+}
+
+// ── fal.ai helpers ──────────────────────────────────────────────────────
+async function pollFalResult(requestId, statusUrl, responseUrl) {
+  const maxWait = 120000;
+  const startTime = Date.now();
+  const delay = ms => new Promise(r => setTimeout(r, ms));
+
+  const pollUrl = statusUrl || `https://queue.fal.run/fal-ai/flux-pro/v1.1/requests/${requestId}/status`;
+  const resultUrl = responseUrl || `https://queue.fal.run/fal-ai/flux-pro/v1.1/requests/${requestId}`;
+
+  while (Date.now() - startTime < maxWait) {
+    await delay(3000);
+    const resp = await fetch(pollUrl, {
+      headers: { 'Authorization': `Key ${FAL_KEY}` }
+    });
+    if (!resp.ok) throw new Error(`fal.ai poll failed: ${resp.status}`);
+    const data = await resp.json();
+
+    if (data.status === 'COMPLETED') {
+      const resultResp = await fetch(resultUrl, {
+        headers: { 'Authorization': `Key ${FAL_KEY}` }
+      });
+      if (!resultResp.ok) throw new Error(`fal.ai result fetch failed: ${resultResp.status}`);
+      const result = await resultResp.json();
+      const imgUrl = result?.images?.[0]?.url || result?.image?.url;
+      if (!imgUrl) throw new Error('No image URL in fal.ai response: ' + JSON.stringify(result));
+      return imgUrl;
+    }
+    if (data.status === 'FAILED') {
+      throw new Error('fal.ai generation failed: ' + (data.error || JSON.stringify(data)));
+    }
+    // IN_QUEUE or IN_PROGRESS — keep polling
+  }
+  throw new Error('fal.ai timed out after 2 minutes');
+}
+
+function downloadResult() {
+  if (!resultDataURL) return;
+  const a = document.createElement('a');
+  a.download = `m1-team-livery-${Date.now()}.png`;
+  a.href = resultDataURL;
+  a.click();
+}
+
+// ── Start over ──────────────────────────────────────────────────────────
+document.getElementById('start-over').addEventListener('click', () => {
+  selectedStyle = null;
+  resultDataURL = null;
+  nameInput.value = '';
+  numberInput.value = '';
+  taglineInput.value = '';
+  document.querySelectorAll('.style-card').forEach(c => c.classList.remove('selected'));
+  generateBtn.disabled = true;
+  showPanel('panel-1');
+  setStep(1);
+  sendHeight();
+});
+
+// ── Marquee — team livery gallery ────────────────────────────────────────
+const MARQUEE_KEY = 'm1_asf_liveries';
+
+function getSavedLiveries() {
+  try {
+    return JSON.parse(localStorage.getItem(MARQUEE_KEY) || '[]');
+  } catch { return []; }
+}
+
+function saveLivery(url) {
+  try {
+    const saved = getSavedLiveries();
+    if (url && url.startsWith('http') && !saved.includes(url)) {
+      saved.unshift(url);
+      localStorage.setItem(MARQUEE_KEY, JSON.stringify(saved.slice(0, 30)));
+    }
+  } catch(e) {}
+}
+
+function buildMarquee() {
+  const track = document.getElementById('marquee-track');
+  const section = document.querySelector('.marquee-section');
+  if (!track || !section) return;
+  const saved = getSavedLiveries();
+  if (saved.length === 0) {
+    section.style.display = 'none';
+    return;
+  }
+  section.style.display = 'block';
+  const doubled = [...saved, ...saved];
+  track.innerHTML = doubled.map(url =>
+    `<img class="marquee-img" src="${url}" alt="Team livery" loading="lazy" onerror="this.style.display='none'" />`
+  ).join('');
+}
+
+buildMarquee();
+
+// ── Auto-height: tell parent iframe how tall we are ───────────────────────
+function sendHeight() {
+  const children = document.body.children;
+  let h = 0;
+  for (let i = 0; i < children.length; i++) {
+    const rect = children[i].getBoundingClientRect();
+    const bottom = rect.bottom + window.scrollY;
+    if (bottom > h) h = bottom;
+  }
+  h = Math.ceil(h) + 8;
+  window.parent.postMessage({ type: 'm1-livery-height', height: h }, '*');
+}
+new ResizeObserver(sendHeight).observe(document.body);
+window.addEventListener('load', sendHeight);
+</script>
+
+</body>
+</html>
